@@ -159,6 +159,22 @@ class AppointmentUpdate(BaseModel):
     status: str
     notes: Optional[str] = None
 
+class Invoice(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    patient_id: str
+    appointment_id: Optional[str] = None
+    amount: float
+    description: str
+    status: str = "unpaid"  # unpaid, paid
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    paid_at: Optional[datetime] = None
+
+class InvoiceCreate(BaseModel):
+    patient_id: str
+    appointment_id: Optional[str] = None
+    amount: float
+    description: str
+
 # Authentication Routes
 @api_router.post("/auth/register-patient", response_model=Token)
 async def register_patient(patient_data: PatientRegister):
