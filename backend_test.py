@@ -292,12 +292,12 @@ class HospitalAPITester:
         """Test unauthorized access attempts"""
         print(f"\n🚫 Testing unauthorized access...")
         
-        # Test accessing protected endpoints without token (expect 422 due to missing auth header)
+        # Test accessing protected endpoints without token (expect 403 due to missing auth header)
         protected_endpoints = [
-            ('GET', 'dashboard/stats', 422),
-            ('GET', 'patients', 422),
-            ('GET', 'appointments', 422),
-            ('GET', 'users', 422)
+            ('GET', 'dashboard/stats', 403),
+            ('GET', 'patients', 403),
+            ('GET', 'appointments', 403),
+            ('GET', 'users', 403)
         ]
         
         for method, endpoint, expected_status in protected_endpoints:
