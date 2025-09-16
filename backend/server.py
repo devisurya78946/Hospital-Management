@@ -360,12 +360,82 @@ async def get_dashboard_stats(current_user: User = Depends(require_roles(["admin
     pending_appointments = await db.appointments.count_documents({"status": "pending"})
     completed_appointments = await db.appointments.count_documents({"status": "completed"})
     
+    # Billing stats
+    total_invoices = await db.invoices.count_documents({})
+    paid_invoices = await db.invoices.count_documents({"status": "paid"})
+    unpaid_invoices = await db.invoices.count_documents({"status": "unpaid"})
+    
+    # Calculate total revenue
+    paid_invoices_data = await db.invoices.find({"status": "paid"}).to_list(1000)
+    total_revenue = sum(invoice.get("amount", 0) for invoice in paid_invoices_data)
+    
     return {
         "total_patients": total_patients,
         "total_appointments": total_appointments,
         "pending_appointments": pending_appointments,
-        "completed_appointments": completed_appointments
+        "completed_appointments": completed_appointments,
+        "total_invoices": total_invoices,
+        "paid_invoices": paid_invoices,
+        "unpaid_invoices": unpaid_invoices,
+        "total_revenue": total_revenue
     }
+
+# Billing Routes
+@api_router.post("/invoices", response_model=Invoice)
+async def create_invoice(invoice_data: InvoiceCreate, current_user: User = Depends(require_roles(["admin", "doctor", "receptionist"]))):
+    invoice_dict = {
+        "id": str(uuid.uuid4()),
+        "patient_id": invoice_data.patient_id,
+        "appointment_id": invoice_data.appointment_id,
+        "amount": invoice_data.amount,
+        "description": invoice_data.description,
+        "status": "unpaid",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.invoices.insert_one(invoice_dict)
+    return Invoice(**invoice_dict)
+
+@api_router.get("/invoices", response_model=List[Invoice])
+async def get_invoices(current_user: User = Depends(get_current_user)):
+    query = {}
+    
+    if current_user.role == UserRole.PATIENT:
+        patient = await db.patients.find_one({"user_id": current_user.id})
+        if patient:
+            query["patient_id"] = patient["id"]
+    
+    invoices = await db.invoices.find(query).to_list(1000)
+    return [Invoice(**invoice) for invoice in invoices]
+
+@api_router.put("/invoices/{invoice_id}/pay", response_model=Invoice)
+async def pay_invoice(invoice_id: str, current_user: User = Depends(get_current_user)):
+    # Check access permissions
+    if current_user.role == UserRole.PATIENT:
+        patient = await db.patients.find_one({"user_id": current_user.id})
+        if patient:
+            invoice = await db.invoices.find_one({"id": invoice_id, "patient_id": patient["id"]})
+        else:
+            raise HTTPException(status_code=404, detail="Patient profile not found")
+    else:
+        invoice = await db.invoices.find_one({"id": invoice_id})
+    
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    
+    if invoice["status"] == "paid":
+        raise HTTPException(status_code=400, detail="Invoice already paid")
+    
+    # Mark as paid (mock payment)
+    update_dict = {
+        "status": "paid",
+        "paid_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.invoices.update_one({"id": invoice_id}, {"$set": update_dict})
+    
+    updated_invoice = await db.invoices.find_one({"id": invoice_id})
+    return Invoice(**updated_invoice)
 
 # Get all users (for admin)
 @api_router.get("/users", response_model=List[User])
