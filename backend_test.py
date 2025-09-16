@@ -305,6 +305,8 @@ class HospitalAPITester:
                 method, endpoint, 
                 expected_status=expected_status
             )
+            if not success:
+                print(f"  Expected {expected_status}, got {status_code} for {endpoint}")
             self.log_test(f"Unauthorized access to {endpoint}", success)
 
         # Test patient trying to access admin endpoints
