@@ -186,6 +186,14 @@ function App() {
               </ProtectedRoute>
             } />
             
+            <Route path="/billing" element={
+              <ProtectedRoute>
+                <Layout>
+                  <Billing />
+                </Layout>
+              </ProtectedRoute>
+            } />
+            
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </BrowserRouter>
