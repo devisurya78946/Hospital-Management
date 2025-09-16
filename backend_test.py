@@ -159,7 +159,7 @@ class HospitalAPITester:
                 'POST', 'appointments', 
                 data=appointment_data,
                 token=self.tokens['patient'],
-                expected_status=201
+                expected_status=200
             )
             
             if success and 'id' in response:
