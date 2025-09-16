@@ -64,6 +64,14 @@ const Dashboard = () => {
           </div>
         </Link>
 
+        <Link to="/billing" className="card hover:shadow-lg transition-shadow">
+          <div className="card-body text-center">
+            <div className="text-4xl mb-4">💳</div>
+            <h3 className="text-lg font-semibold mb-2">My Bills</h3>
+            <p className="text-gray-600 text-sm">View and pay invoices</p>
+          </div>
+        </Link>
+
         <div className="card">
           <div className="card-body text-center">
             <div className="text-4xl mb-4">🏥</div>
