@@ -129,9 +129,9 @@ const Dashboard = () => {
             <div className="stats-number">{stats.pending_appointments}</div>
             <div className="stats-label">Pending Appointments</div>
           </div>
-          <div className="stats-card">
-            <div className="stats-number">{stats.total_appointments}</div>
-            <div className="stats-label">Total Appointments</div>
+          <div className="stats-card success">
+            <div className="stats-number">${stats.total_revenue?.toFixed(2) || '0.00'}</div>
+            <div className="stats-label">Total Revenue</div>
           </div>
         </div>
       )}
