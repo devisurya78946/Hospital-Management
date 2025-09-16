@@ -11,6 +11,7 @@ import Appointments from './components/Appointments';
 import Patients from './components/Patients';
 import MedicalRecords from './components/MedicalRecords';
 import AdminPanel from './components/AdminPanel';
+import Billing from './components/Billing';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
