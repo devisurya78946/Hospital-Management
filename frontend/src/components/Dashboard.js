@@ -172,6 +172,14 @@ const Dashboard = () => {
             </div>
           </Link>
         )}
+
+        <Link to="/billing" className="card hover:shadow-lg transition-shadow">
+          <div className="card-body text-center">
+            <div className="text-4xl mb-4">💳</div>
+            <h3 className="text-lg font-semibold mb-2">Billing</h3>
+            <p className="text-gray-600 text-sm">Manage invoices & payments</p>
+          </div>
+        </Link>
       </div>
 
       {recentAppointments.length > 0 && (
